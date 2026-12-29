@@ -1,0 +1,59 @@
+/* =====================================================================
+   Aqua Sprinkle — Strictly Single-Page A4 Vector Print CSS
+   ===================================================================== */
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media screen {
+  #print-stage {
+    display: none;
+  }
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .app-shell,
+  dialog,
+  .toast-region,
+  .pdf-render-sandbox {
+    display: none !important;
+  }
+
+  #print-stage {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    width: 210mm;
+    height: 297mm;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  #print-stage .a4-sheet {
+    width: 210mm !important;
+    height: 297mm !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}

@@ -1,0 +1,1093 @@
+/* =====================================================================
+   Aqua Sprinkle — Editorial Single-Page A4 Invoice Sheet (210mm x 297mm)
+   Clean typographic hierarchy, hairline rules, zero clunky tinted boxes
+   ===================================================================== */
+
+.a4-sheet {
+  --inv-accent: #0e7490;
+  --inv-ink: #0f172a;
+  --inv-slate: #334155;
+  --inv-muted: #64748b;
+  --inv-faint: #94a3b8;
+  --inv-line: #e2e8f0;
+  --inv-line-strong: #cbd5e1;
+  --inv-surface: #f8fafc;
+  --inv-paytm-navy: #002970;
+  --inv-paid: #047857;
+  --inv-paid-bg: #f0fdf4;
+  --inv-paid-border: #86efac;
+  --inv-due: #991b1b;
+  --inv-due-bg: #fef2f2;
+  --inv-due-border: #fecaca;
+  --inv-amber: #92400e;
+  --inv-amber-bg: #fffbeb;
+  --inv-amber-border: #fde68a;
+
+  position: relative;
+  box-sizing: border-box;
+  width: 794px;   /* 210mm at 96dpi */
+  height: 1123px; /* 297mm at 96dpi — strictly 1 page */
+  background: #ffffff;
+  color: var(--inv-ink);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 10.5px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.a4-sheet *,
+.a4-sheet *::before,
+.a4-sheet *::after {
+  box-sizing: border-box;
+}
+
+/* Clean crisp 4px brand rule (replaces heavy gradient bar) */
+.inv-accent-bar {
+  height: 4px;
+  width: 100%;
+  background: var(--inv-accent);
+  flex-shrink: 0;
+}
+
+.a4-sheet.is-paid .inv-accent-bar {
+  background: var(--inv-paid);
+}
+
+.inv-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 32px 14px 32px;
+  min-height: 0;
+}
+
+/* ---------------- Header ---------------- */
+.inv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--inv-line-strong);
+}
+
+.inv-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 440px;
+}
+
+.inv-logo-img {
+  display: block;
+  height: 78px;
+  width: auto;
+  max-width: 340px;
+  object-fit: contain;
+  object-position: left center;
+  margin-bottom: 4px;
+}
+
+.inv-business-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--inv-ink);
+  letter-spacing: -0.01em;
+}
+
+.inv-business-meta {
+  font-size: 9.5px;
+  color: var(--inv-muted);
+  line-height: 1.48;
+}
+
+.inv-business-meta strong {
+  color: var(--inv-slate);
+  font-weight: 600;
+}
+
+.inv-doc-head {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.inv-doc-type {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--inv-ink);
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+.inv-doc-sub {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--inv-muted);
+  text-transform: uppercase;
+}
+
+/* Minimal Crisp Status Tags */
+.inv-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  margin-top: 4px;
+}
+
+.inv-status-pill.is-due {
+  background: var(--inv-due-bg);
+  color: var(--inv-due);
+  border-color: var(--inv-due-border);
+}
+
+.inv-status-pill.is-partial {
+  background: var(--inv-amber-bg);
+  color: var(--inv-amber);
+  border-color: var(--inv-amber-border);
+}
+
+.inv-status-pill.is-success {
+  background: var(--inv-paid-bg);
+  color: var(--inv-paid);
+  border-color: var(--inv-paid-border);
+}
+
+.inv-status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+}
+
+.inv-mode-chip {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--inv-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+/* Refined Paid Success Strip */
+.inv-success-banner {
+  margin-top: 12px;
+  background: var(--inv-paid-bg);
+  border: 1px solid var(--inv-paid-border);
+  border-left: 3px solid var(--inv-paid);
+  border-radius: 3px;
+  padding: 6px 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.inv-success-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inv-success-icon {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--inv-paid);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.inv-success-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #065f46;
+  text-transform: uppercase;
+}
+
+.inv-success-sub {
+  font-size: 8.8px;
+  color: #047857;
+}
+
+.inv-success-amount {
+  text-align: right;
+  font-size: 9.8px;
+  color: #065f46;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- Bill To + Invoice Metadata (Open Editorial Grid) ---------------- */
+.inv-meta-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 28px;
+  margin-top: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--inv-line);
+}
+
+.inv-info-box {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.inv-box-title {
+  padding: 0 0 5px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--inv-line);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  background: transparent;
+}
+
+.a4-sheet.is-paid .inv-box-title {
+  color: var(--inv-paid);
+}
+
+.inv-box-content {
+  padding: 0;
+  font-size: 10px;
+}
+
+.inv-cust-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--inv-ink);
+  margin-bottom: 3px;
+  letter-spacing: -0.01em;
+}
+
+.inv-cust-addr {
+  color: var(--inv-slate);
+  white-space: pre-line;
+  margin-bottom: 5px;
+  line-height: 1.42;
+}
+
+.inv-cust-kv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+  font-size: 9.5px;
+  color: var(--inv-muted);
+}
+
+.inv-cust-kv strong {
+  color: var(--inv-ink);
+  font-weight: 600;
+}
+
+.inv-meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.6px;
+}
+
+.inv-meta-table td {
+  padding: 2.8px 0;
+  vertical-align: middle;
+}
+
+.inv-meta-table tr:not(:last-child) td {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.inv-meta-table td:first-child {
+  color: var(--inv-muted);
+  font-weight: 500;
+  width: 44%;
+  white-space: nowrap;
+}
+
+.inv-meta-table td:last-child {
+  color: var(--inv-ink);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- Hairline Line Items Table ---------------- */
+.inv-items-wrap {
+  margin-top: 14px;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 140px;
+  background: #ffffff;
+}
+
+.inv-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.inv-table thead th {
+  background: #ffffff;
+  color: var(--inv-muted);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 6px 7px;
+  text-align: left;
+  border-top: 1.5px solid var(--inv-ink);
+  border-bottom: 1px solid var(--inv-ink);
+}
+
+.inv-table thead th.col-idx {
+  padding-left: 2px;
+}
+
+.inv-table thead th.col-amt {
+  padding-right: 2px;
+}
+
+.inv-table tbody td {
+  padding: 8px 6px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--inv-line);
+  font-size: 10px;
+  color: var(--inv-ink);
+}
+
+.inv-table tbody td.col-idx {
+  padding-left: 2px;
+}
+
+.inv-table tbody td.col-amt {
+  padding-right: 2px;
+}
+
+.inv-table .col-idx {
+  width: 28px;
+  text-align: center;
+  color: var(--inv-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.inv-table .col-item {
+  width: auto;
+}
+
+.inv-table .col-hsn {
+  width: 68px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--inv-muted);
+  font-size: 9.4px;
+}
+
+.inv-table .col-qty {
+  width: 64px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.inv-table .col-rate {
+  width: 82px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.inv-table .col-gst {
+  width: 66px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--inv-slate);
+}
+
+.inv-gst-sub {
+  display: block;
+  font-size: 8px;
+  color: var(--inv-muted);
+  margin-top: 1px;
+}
+
+.inv-table .col-amt {
+  width: 92px;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Compact density when many rows (>= 6) so every row stays visible on 1 page */
+.a4-sheet.is-compact .inv-body {
+  padding: 18px 28px 10px 28px;
+}
+
+.a4-sheet.is-compact .inv-header {
+  padding-bottom: 10px;
+}
+
+.a4-sheet.is-compact .inv-logo-img {
+  height: 60px;
+  max-width: 270px;
+}
+
+.a4-sheet.is-compact .inv-success-banner {
+  margin-top: 8px;
+  padding: 5px 10px;
+}
+
+.a4-sheet.is-compact .inv-meta-grid {
+  margin-top: 10px;
+  padding-bottom: 9px;
+}
+
+.a4-sheet.is-compact .inv-items-wrap {
+  margin-top: 9px;
+  min-height: 0;
+}
+
+.a4-sheet.is-compact .inv-table thead th {
+  padding: 4px 5px 5px;
+  font-size: 8px;
+}
+
+.a4-sheet.is-compact .inv-table tbody td {
+  padding: 3.8px 5px;
+  font-size: 9px;
+  line-height: 1.24;
+}
+
+.a4-sheet.is-compact .inv-item-sub {
+  margin-top: 1px;
+  font-size: 7.8px;
+  gap: 1px 8px;
+}
+
+.a4-sheet.is-compact .inv-summary-grid,
+.a4-sheet.is-compact .inv-bottom-grid {
+  margin-top: 10px;
+}
+
+.a4-sheet.is-compact .inv-sign-box {
+  min-height: 82px;
+}
+
+.a4-sheet.is-compact .inv-sign-visual {
+  height: 42px;
+}
+
+.a4-sheet.is-compact .inv-company-seal {
+  width: 48px;
+  height: 48px;
+  font-size: 5px;
+}
+
+.a4-sheet.is-very-compact .inv-table tbody td {
+  padding: 2.6px 5px;
+  font-size: 8.4px;
+  line-height: 1.18;
+}
+
+.a4-sheet.is-very-compact .inv-gst-sub {
+  display: inline;
+  margin-left: 3px;
+  font-size: 7.2px;
+}
+
+.a4-sheet.is-very-compact .inv-item-sub {
+  display: inline;
+  margin-left: 6px;
+  font-size: 7.3px;
+}
+
+.a4-sheet.is-very-compact .inv-item-sub > * + *::before {
+  content: " · ";
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.inv-item-name {
+  font-weight: 600;
+  color: var(--inv-ink);
+  line-height: 1.3;
+}
+
+.inv-item-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 2px;
+  font-size: 8.4px;
+  color: var(--inv-muted);
+  line-height: 1.25;
+}
+
+.inv-item-tag {
+  color: var(--inv-slate);
+  font-weight: 500;
+}
+
+.inv-item-empty-fill {
+  flex: 1 1 auto;
+  min-height: 8px;
+}
+
+.inv-table-foot-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--inv-line-strong);
+  border-bottom: 1px solid var(--inv-line);
+  padding: 5px 2px;
+  font-size: 9px;
+  color: var(--inv-muted);
+  font-weight: 500;
+  margin-top: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.inv-table-foot-strip strong {
+  color: var(--inv-ink);
+  font-weight: 700;
+}
+
+/* ---------------- Summary Split Section ---------------- */
+.inv-summary-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.24fr 0.88fr;
+  gap: 18px;
+  margin-top: 14px;
+  align-items: stretch;
+}
+
+.inv-left-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inv-words-box {
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--inv-line);
+}
+
+.inv-small-label {
+  font-size: 7.8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--inv-muted);
+  margin-bottom: 2.5px;
+}
+
+.inv-words-text {
+  font-size: 9.8px;
+  font-weight: 600;
+  color: var(--inv-ink);
+  line-height: 1.35;
+}
+
+/* Payment / QR / Bank Section */
+.inv-pay-box {
+  border: 1px solid var(--inv-line);
+  border-radius: 4px;
+  padding: 10px 11px;
+  display: grid;
+  grid-template-columns: 184px 1fr;
+  gap: 14px;
+  align-items: center;
+  background: var(--inv-surface);
+  flex: 1;
+}
+
+.inv-pay-box.is-paid-box {
+  position: relative;
+  grid-template-columns: 1fr;
+  background: #ffffff;
+  border: 1px solid var(--inv-paid-border);
+  padding: 10px 12px;
+  overflow: hidden;
+}
+
+.inv-paid-confirm-body {
+  max-width: 220px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Clean, Well-Framed Paytm / UPI QR Box */
+.inv-qr-card {
+  border: 1px solid var(--inv-line-strong);
+  border-radius: 4px;
+  padding: 6px;
+  background: #ffffff;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.inv-qr-brand-bar {
+  width: 100%;
+  color: var(--inv-paytm-navy);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--inv-line);
+  text-transform: uppercase;
+}
+
+.inv-qr-slot {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  border: 1px dashed var(--inv-line-strong);
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.inv-qr-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.inv-qr-placeholder-grid {
+  width: 88px;
+  height: 88px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 5px;
+  opacity: 0.28;
+}
+
+.inv-qr-ph-cell {
+  border: 1.5px solid var(--inv-paytm-navy);
+  border-radius: 1px;
+}
+
+.inv-qr-ph-cell.filled {
+  background: var(--inv-paytm-navy);
+}
+
+.inv-qr-ph-cell.cyan {
+  background: var(--inv-accent);
+  border-color: var(--inv-accent);
+}
+
+.inv-qr-slot-label {
+  position: absolute;
+  inset-inline: 2px;
+  bottom: 3px;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 6.2px;
+  font-weight: 700;
+  color: var(--inv-slate);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 1px 2px;
+}
+
+/* Minimal corner ticks */
+.inv-qr-slot::before,
+.inv-qr-slot::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: var(--inv-accent);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.inv-qr-slot::before {
+  top: 2px;
+  left: 2px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.inv-qr-slot::after {
+  bottom: 2px;
+  right: 2px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.inv-qr-caption {
+  font-size: 6.5px;
+  font-weight: 700;
+  color: var(--inv-ink);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.inv-qr-amt {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--inv-due);
+  font-variant-numeric: tabular-nums;
+}
+
+.inv-bank-details {
+  font-size: 9px;
+  color: var(--inv-slate);
+  line-height: 1.5;
+}
+
+.inv-bank-details strong {
+  color: var(--inv-ink);
+  font-weight: 600;
+}
+
+.inv-upi-pill {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1.5px 6px;
+  border-radius: 3px;
+  background: #ffffff;
+  border: 1px solid var(--inv-line-strong);
+  color: var(--inv-ink);
+  font-size: 8.6px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.inv-paid-confirm-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.inv-paid-confirm-title {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--inv-paid);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.inv-paid-confirm-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5px;
+  font-size: 9.2px;
+  color: var(--inv-slate);
+}
+
+.inv-paid-confirm-grid strong {
+  color: var(--inv-ink);
+  font-weight: 600;
+}
+
+.inv-paid-confirm-muted {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--inv-line);
+  font-size: 8.2px;
+  color: var(--inv-muted);
+}
+
+/* Authentic Tasteful Rubber-Stamp "PAID" Seal */
+.inv-paid-stamp {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  width: 132px;
+  padding: 4px;
+  border: 2.5px solid rgba(4, 120, 87, 0.85);
+  border-radius: 5px;
+  background: transparent;
+  color: rgba(4, 120, 87, 0.9);
+  text-align: center;
+  transform: translateY(-50%) rotate(-11deg);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.inv-paid-stamp-inner {
+  border: 1px solid rgba(4, 120, 87, 0.55);
+  border-radius: 3px;
+  padding: 4px 5px;
+}
+
+.inv-paid-stamp-word {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(4, 120, 87, 0.92);
+}
+
+.inv-paid-stamp-sub {
+  font-size: 6.2px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 2px;
+  color: rgba(6, 95, 70, 0.88);
+  white-space: nowrap;
+}
+
+/* Right Totals Ledger (Open Editorial Accounting Table) */
+.inv-totals-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+}
+
+.inv-totals-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.8px;
+}
+
+.inv-totals-table td {
+  padding: 4.5px 2px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.inv-totals-table td:first-child {
+  color: var(--inv-muted);
+  font-weight: 500;
+}
+
+.inv-totals-table td:last-child {
+  text-align: right;
+  font-weight: 600;
+  color: var(--inv-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.inv-totals-table tr.is-discount td {
+  color: var(--inv-paid);
+}
+
+.inv-totals-table tr.is-taxable td {
+  color: var(--inv-ink);
+  font-weight: 600;
+  border-top: 1px solid var(--inv-line);
+  border-bottom: 1px solid var(--inv-line);
+}
+
+.inv-totals-table tr.is-tax-row td:first-child {
+  color: var(--inv-slate);
+}
+
+.inv-totals-table tr.is-grand td {
+  color: var(--inv-ink);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7.5px 2px;
+  border-top: 1.5px solid var(--inv-ink);
+  border-bottom: 1px solid var(--inv-line-strong);
+}
+
+.inv-totals-table tr.is-received td {
+  color: var(--inv-slate);
+  font-weight: 500;
+  padding-top: 5.5px;
+}
+
+.inv-totals-table tr.is-received td:last-child {
+  color: var(--inv-paid);
+  font-weight: 600;
+}
+
+.inv-totals-table tr.is-balance td {
+  padding: 7px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border-bottom: none;
+}
+
+.inv-totals-table tr.is-balance.is-due td {
+  background: var(--inv-due-bg);
+  color: var(--inv-due);
+  border-top: 1px solid var(--inv-due-border);
+  border-bottom: 1px solid var(--inv-due-border);
+}
+
+.inv-totals-table tr.is-balance.is-settled td {
+  background: var(--inv-paid-bg);
+  color: var(--inv-paid);
+  border-top: 1px solid var(--inv-paid-border);
+  border-bottom: 1px solid var(--inv-paid-border);
+}
+
+.inv-saved-strip {
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--inv-paid);
+  font-size: 8.6px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- Bottom Band: Service Note, Terms & Signatory ---------------- */
+.inv-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 0.72fr;
+  gap: 20px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--inv-line);
+  align-items: stretch;
+}
+
+.inv-notes-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inv-note-box {
+  padding: 0;
+  background: transparent;
+}
+
+.inv-note-text {
+  font-size: 8.4px;
+  color: var(--inv-slate);
+  line-height: 1.42;
+  white-space: pre-line;
+}
+
+.inv-service-highlight {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1.5px 6px;
+  border: 1px solid var(--inv-line-strong);
+  background: var(--inv-surface);
+  color: var(--inv-ink);
+  border-radius: 3px;
+  font-size: 8.1px;
+  font-weight: 600;
+}
+
+.inv-sign-box {
+  border-left: 1px solid var(--inv-line);
+  padding: 0 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  background: transparent;
+  min-height: 98px;
+}
+
+.inv-sign-for {
+  font-size: 8.3px;
+  font-weight: 600;
+  color: var(--inv-ink);
+  line-height: 1.25;
+}
+
+.inv-sign-visual {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inv-company-seal {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(14, 116, 144, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: rgba(14, 116, 144, 0.72);
+  font-size: 5.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.22;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  box-shadow: inset 0 0 0 2px #ffffff, inset 0 0 0 2.75px rgba(14, 116, 144, 0.35);
+  padding: 4px;
+}
+
+.inv-sign-img {
+  position: absolute;
+  max-height: 44px;
+  max-width: 140px;
+  object-fit: contain;
+}
+
+.inv-sign-line {
+  width: 100%;
+  border-top: 1px solid var(--inv-ink);
+  padding-top: 3px;
+  font-size: 8.3px;
+  font-weight: 600;
+  color: var(--inv-ink);
+}
+
+/* Quiet Editorial Footer Bar */
+.inv-footer-strip {
+  height: 26px;
+  border-top: 1px solid var(--inv-line);
+  padding: 0 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 7.8px;
+  color: var(--inv-muted);
+  flex-shrink: 0;
+  background: #ffffff;
+}
+
+.inv-footer-strip strong {
+  color: var(--inv-ink);
+  font-weight: 600;
+}

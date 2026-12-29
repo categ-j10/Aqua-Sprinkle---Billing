@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aqua Sprinkle — A4 Billing &amp; Dual-PDF Invoice Studio</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/invoice.css" />
+  <link rel="stylesheet" href="css/print.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Workspace Bar -->
+    <header class="app-topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <img id="topbar-logo" class="topbar-logo" src="assets/aqua-sprinkle-logo.png" alt="Aqua Sprinkle" />
+          <div class="topbar-title-wrap">
+            <h1 class="topbar-title">A4 Billing &amp; Dual-PDF Invoice Studio</h1>
+            <div class="topbar-subtitle">
+              <span>Current Bill:</span>
+              <span id="topbar-inv-no" class="inv-badge-live">AS/2026-27/0381</span>
+              <span id="topbar-status-chip" class="status-pill pending">Pending</span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="topbar-actions" aria-label="Invoice actions">
+          <button type="button" class="btn btn-ghost" id="btn-new-invoice" title="Start a fresh bill with auto-incremented number">
+            + New Bill
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-save-invoice" title="Save bill locally (Ctrl+S)">
+            Save Bill
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-open-history">
+            Saved Bills (<span id="saved-count">0</span>)
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-open-catalog">
+            Catalog
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-open-settings">
+            Settings / QR
+          </button>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <button type="button" class="btn btn-hero" id="btn-generate-both">
+            Generate Both PDFs
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Split Studio -->
+    <main class="workspace" id="workspace" data-mobile-view="edit">
+      <!-- Mobile 2-Step Bar (Hidden on Desktop) -->
+      <nav class="mobile-step-bar" aria-label="Mobile invoice steps">
+        <button type="button" class="mobile-step-btn" id="m-step-edit" aria-pressed="true">
+          <span class="mobile-step-num">1</span> Enter Details
+        </button>
+        <button type="button" class="mobile-step-btn" id="m-step-preview" aria-pressed="false">
+          <span class="mobile-step-num">2</span> Preview &amp; Print
+        </button>
+      </nav>
+      <!-- Left Pane: Billing Form -->
+      <section class="editor-pane" aria-label="Billing form">
+        <form id="billing-form" autocomplete="off" novalidate>
+          <!-- Invoice Metadata Card -->
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title"><span class="card-title-dot"></span>Invoice Metadata &amp; Tax Mode</h2>
+              <div class="segmented" role="group" aria-label="Tax mode">
+                <button type="button" id="btn-tax-nongst" aria-pressed="true">Non-GST / 0%</button>
+                <button type="button" id="btn-tax-gst" aria-pressed="false">GST Tax Invoice</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="field col-4">
+                  <label for="f-inv-no">Invoice No.</label>
+                  <input id="f-inv-no" name="invoiceNo" type="text" autocorrect="off" autocapitalize="characters" spellcheck="false" />
+                </div>
+                <div class="field col-4">
+                  <label for="f-date">Invoice Date</label>
+                  <input id="f-date" name="date" type="date" />
+                </div>
+                <div class="field col-4">
+                  <label for="f-due-date">Due Date</label>
+                  <input id="f-due-date" name="dueDate" type="date" />
+                </div>
+                <div class="field col-4">
+                  <label for="f-payment-mode">Payment Mode</label>
+                  <select id="f-payment-mode" name="paymentMode">
+                    <option value="UPI / Paytm">UPI / Paytm</option>
+                    <option value="Google Pay / PhonePe">Google Pay / PhonePe</option>
+                    <option value="Bank Transfer (NEFT/IMPS)">Bank Transfer (NEFT/IMPS)</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Cheque">Cheque</option>
+                    <option value="Card / POS">Card / POS</option>
+                  </select>
+                </div>
+                <div class="field col-4">
+                  <label for="f-place-supply">Place of Supply</label>
+                  <select id="f-place-supply" name="placeOfSupply"></select>
+                </div>
+                <div class="field col-4" id="gst-type-wrap" hidden>
+                  <label for="f-gst-type">GST Split</label>
+                  <select id="f-gst-type" name="gstTaxType">
+                    <option value="auto">Auto (Kerala → CGST+SGST)</option>
+                    <option value="cgst_sgst">Force CGST + SGST</option>
+                    <option value="igst">Force IGST</option>
+                  </select>
+                </div>
+                <div class="field col-4" id="nongst-note-wrap">
+                  <label>Tax Mode Status</label>
+                  <div class="field-hint" style="padding-top:8px;">Showing ₹0.00 tax (0% Incl. Bill of Supply).</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bill To Customer Card -->
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title"><span class="card-title-dot"></span>Bill To (Customer Details)</h2>
+              <span class="field-hint">Default State: Kerala - 32</span>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="field col-6">
+                  <label for="f-cust-name">Customer Name</label>
+                  <input id="f-cust-name" name="custName" type="text" placeholder="e.g. Rajesh Nair" autocomplete="name" />
+                </div>
+                <div class="field col-6">
+                  <label for="f-cust-mobile">Mobile Number</label>
+                  <input id="f-cust-mobile" name="custMobile" type="tel" inputmode="tel" placeholder="+91 98470 XXXXX" autocomplete="tel" />
+                </div>
+                <div class="field col-12">
+                  <label for="f-cust-address">Customer Address</label>
+                  <textarea id="f-cust-address" name="custAddress" rows="2" placeholder="House Name, Street / Landmark, Kollam, Kerala - 691501" autocomplete="street-address"></textarea>
+                </div>
+                <div class="field col-6">
+                  <label for="f-cust-state">State &amp; Code</label>
+                  <select id="f-cust-state" name="custState"></select>
+                </div>
+                <div class="field col-6">
+                  <label for="f-cust-gstin">Customer GSTIN (Optional)</label>
+                  <input id="f-cust-gstin" name="custGstin" type="text" placeholder="32XXXXXXXXXX1Z5" maxlength="15" autocorrect="off" autocapitalize="characters" spellcheck="false" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Line Items Card with Catalog Dropdown -->
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Line Items &amp; Product Catalog</h2>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btn-add-custom-row">+ Custom Item</button>
+                <button type="button" class="btn btn-sm" id="btn-add-row">+ Add Row</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="items-sheet">
+                <div id="items-sheet-head" class="items-sheet-head no-gst" aria-hidden="true">
+                  <span class="col-c">#</span>
+                  <span>Product / Description</span>
+                  <span class="col-c">HSN/SAC</span>
+                  <span class="col-r">Qty</span>
+                  <span class="col-c">Unit</span>
+                  <span class="col-r">Rate (₹)</span>
+                  <span class="col-r" id="items-head-gst" hidden>GST %</span>
+                  <span class="col-r">Amount</span>
+                  <span></span>
+                </div>
+                <div id="items-editor-list" class="items-list"></div>
+              </div>
+              <div class="items-footer-bar">
+                <span>Pick from catalog to auto-fill Name, HSN/SAC, Rate &amp; GST — override freely per bill.</span>
+                <button type="button" class="btn btn-sm btn-ghost" id="btn-quick-manage-cat">Manage Catalog →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Discount, Payments & Totals Card -->
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Discount, Tax Summary &amp; Payment</h2>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="f-auto-round" checked />
+                Auto Round-Off
+              </label>
+            </div>
+            <div class="card-body">
+              <div class="summary-split">
+                <div>
+                  <div class="form-grid">
+                    <div class="field col-6">
+                      <label for="f-disc-type">Discount Type</label>
+                      <select id="f-disc-type">
+                        <option value="flat">Flat Amount (₹)</option>
+                        <option value="percent">Percentage (%)</option>
+                      </select>
+                    </div>
+                    <div class="field col-6">
+                      <label for="f-disc-val">Discount Value</label>
+                      <input id="f-disc-val" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+                    </div>
+                    <div class="field col-6">
+                      <label for="f-amt-received">Amount Received</label>
+                      <input id="f-amt-received" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+                    </div>
+                    <div class="field col-6">
+                      <label for="f-paid-date">Paid Date (Receipt)</label>
+                      <input id="f-paid-date" type="date" />
+                    </div>
+                    <div class="field col-12">
+                      <label for="f-pay-ref">UPI / Txn / Receipt Ref. (Optional)</label>
+                      <input id="f-pay-ref" type="text" placeholder="e.g. Paytm UTR / Ref #" autocorrect="off" spellcheck="false" />
+                    </div>
+                  </div>
+                  <div id="kpi-saved-wrap" hidden>
+                    <span class="saved-badge-inline" id="kpi-saved-badge">You Saved ₹0.00 (0.00%)</span>
+                  </div>
+                  <div style="margin-top:8px;font-size:11px;color:var(--text-muted);line-height:1.4;">
+                    <strong style="color:var(--text-secondary);">In Words:</strong> <span id="kpi-words">Zero Rupees Only</span>
+                  </div>
+                </div>
+
+                <!-- Accounting Summary Ledger with Exact GST % Breakdown -->
+                <div class="editor-ledger" id="editor-kpis" aria-label="Invoice totals and tax breakdown">
+                  <div class="ledger-row">
+                    <span>Sub Total</span>
+                    <span class="val" id="kpi-subtotal">₹0.00</span>
+                  </div>
+                  <div id="editor-disc-row" class="ledger-row is-discount" hidden>
+                    <span id="kpi-disc-label">Discount</span>
+                    <span class="val" id="kpi-disc-val">- ₹0.00</span>
+                  </div>
+                  <div class="ledger-row is-taxable">
+                    <span>Taxable Value</span>
+                    <span class="val" id="kpi-taxable">₹0.00</span>
+                  </div>
+                  <div id="editor-tax-breakdown">
+                    <div class="ledger-tax-slab">
+                      <span id="kpi-tax-label">GST (Non-GST / 0%)</span>
+                      <span class="val" id="kpi-tax">₹0.00</span>
+                    </div>
+                  </div>
+                  <div id="editor-round-row" class="ledger-row" hidden>
+                    <span>Round Off</span>
+                    <span class="val" id="kpi-round">₹0.00</span>
+                  </div>
+                  <div class="ledger-row is-grand">
+                    <span>Grand Total</span>
+                    <span class="val" id="kpi-grand">₹0.00</span>
+                  </div>
+                  <div class="ledger-row is-due" id="kpi-due-tile">
+                    <span>Balance Due</span>
+                    <span class="val" id="kpi-due">₹0.00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Service Note & Terms Card -->
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title"><span class="card-title-dot"></span>Service Note, Warranty &amp; Terms</h2>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="field col-8">
+                  <label for="f-service-note">Service &amp; Warranty Note</label>
+                  <textarea id="f-service-note" rows="2"></textarea>
+                </div>
+                <div class="field col-4">
+                  <label for="f-next-service">Next Service Due Date</label>
+                  <input id="f-next-service" type="date" />
+                  <span class="field-hint">Defaults to +6 months</span>
+                </div>
+                <div class="field col-12">
+                  <label for="f-terms">Terms &amp; Conditions</label>
+                  <textarea id="f-terms" rows="3"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Mobile End-of-Form Preview CTA (Hidden on Desktop) -->
+        <div class="mobile-form-next">
+          <div class="mobile-form-next-info">
+            <span class="mobile-form-next-lbl">Ready to review?</span>
+            <strong class="mobile-form-next-total" id="m-end-total">₹0.00</strong>
+          </div>
+          <button type="button" class="btn btn-hero" id="btn-m-end-preview">
+            Preview Invoice →
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Pane: Live A4 Preview Studio -->
+      <aside class="preview-pane" aria-label="Live A4 invoice preview">
+        <div class="preview-toolbar">
+          <div class="preview-tablist" role="tablist" aria-label="Invoice PDF versions">
+            <button type="button" role="tab" class="preview-tab" id="tab-pending" aria-selected="true" data-tab="pending">
+              <span class="tab-dot due"></span> Pre-Payment (PENDING)
+            </button>
+            <button type="button" role="tab" class="preview-tab" id="tab-paid" aria-selected="false" data-tab="paid">
+              <span class="tab-dot paid"></span> Paid Receipt (PAID)
+            </button>
+            <button type="button" role="tab" class="preview-tab" id="tab-both" aria-selected="false" data-tab="both">
+              <span class="tab-dot both"></span> Side-by-Side
+            </button>
+          </div>
+          <div class="preview-export-group" role="group" aria-label="Download or print active invoice">
+            <button type="button" class="btn btn-sm btn-pdf-pending" id="btn-dl-pending" title="Download only PENDING PDF">
+              <svg class="btn-ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M3 13h10"/>
+              </svg>
+              <span>Pending PDF</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-pdf-paid" id="btn-dl-paid" title="Download only PAID PDF">
+              <svg class="btn-ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M3 13h10"/>
+              </svg>
+              <span>Paid PDF</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-print-vector" id="btn-print-active" title="Open vector browser Print / Save as PDF (Ctrl+P)">
+              <svg class="btn-ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 5.5V2.5h7v3M4.5 11.5H3a1 1 0 0 1-1-1v-3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1h-1.5M4.5 9.5h7v4h-7v-4Z"/>
+              </svg>
+              <span>Print</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="preview-stage" id="preview-stage">
+          <!-- Single Pending Panel -->
+          <div role="tabpanel" aria-labelledby="tab-pending" id="panel-pending" class="preview-panel-inner">
+            <div class="preview-caption-bar">
+              <span class="preview-file-chip" id="chip-pending-name">AS_2026-27_0381_PENDING.pdf</span>
+              <span style="font-size:11.5px;color:var(--slate-600);font-weight:600;">Strictly 1 Page • A4 (210 × 297 mm) • Paytm QR Included</span>
+            </div>
+            <div class="preview-scale-box" id="scale-box-pending"></div>
+          </div>
+
+          <!-- Single Paid Panel -->
+          <div role="tabpanel" aria-labelledby="tab-paid" id="panel-paid" class="preview-panel-inner" hidden="until-found">
+            <div class="preview-caption-bar">
+              <span class="preview-file-chip" id="chip-paid-name">AS_2026-27_0381_PAID.pdf</span>
+              <span style="font-size:11.5px;color:#065f46;font-weight:700;">Strictly 1 Page • A4 • PAYMENT SUCCESS + PAID Stamp</span>
+            </div>
+            <div class="preview-scale-box" id="scale-box-paid"></div>
+          </div>
+
+          <!-- Side-by-Side Comparison Panel -->
+          <div role="tabpanel" aria-labelledby="tab-both" id="panel-both" class="preview-panel-inner" hidden="until-found">
+            <div class="side-by-side-grid">
+              <div class="sbs-col">
+                <span class="sbs-label pending">1. Pre-Payment Invoice (Pending)</span>
+                <div class="preview-scale-box" id="scale-box-sbs-pending"></div>
+              </div>
+              <div class="sbs-col">
+                <span class="sbs-label paid">2. Paid Receipt (Pre-Generated)</span>
+                <div class="preview-scale-box" id="scale-box-sbs-paid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Sticky Mobile Bottom Action Bar (Hidden on Desktop) -->
+  <div class="mobile-bottom-bar" id="mobile-bottom-bar" role="region" aria-label="Mobile quick actions">
+    <div class="mobile-bar-edit" id="mobile-bar-edit">
+      <div class="mobile-bar-total">
+        <span class="mobile-bar-lbl">Grand Total</span>
+        <strong class="mobile-bar-val" id="m-bar-total">₹0.00</strong>
+      </div>
+      <button type="button" class="btn btn-hero mobile-bar-primary" id="btn-m-preview">
+        Preview Invoice →
+      </button>
+    </div>
+    <div class="mobile-bar-preview" id="mobile-bar-preview" hidden>
+      <button type="button" class="btn mobile-bar-back" id="btn-m-edit">
+        ← Edit
+      </button>
+      <button type="button" class="btn btn-print-vector mobile-bar-print" id="btn-m-print">
+        <svg class="btn-ico" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 5.5V2.5h7v3M4.5 11.5H3a1 1 0 0 1-1-1v-3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1h-1.5M4.5 9.5h7v4h-7v-4Z"/>
+        </svg>
+        <span>Print</span>
+      </button>
+      <button type="button" class="btn btn-hero mobile-bar-primary" id="btn-m-both">
+        Both PDFs
+      </button>
+    </div>
+  </div>
+
+  <!-- Native Print Stage (used exclusively during @media print vector export) -->
+  <div id="print-stage" aria-hidden="true"></div>
+
+  <!-- Dialog 1: Dual PDF Export Ready Modal -->
+  <dialog id="dialog-export" class="dialog-narrow" closedby="any" aria-labelledby="export-title">
+    <div class="dialog-header">
+      <h1 id="export-title">Both A4 PDFs Ready</h1>
+      <button type="button" class="btn btn-sm" command="close" commandfor="dialog-export" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p id="export-summary-text" style="margin:0 0 12px;font-size:13px;color:var(--slate-700);">
+        Both single-page A4 PDF versions have been generated and saved in your browser session. Send the Pending invoice now, then download &amp; send the Paid Receipt immediately once payment is received.
+      </p>
+      <div class="export-cards">
+        <div class="export-card pending">
+          <div class="export-card-title" style="color:#991b1b;">1. Pre-Payment Invoice</div>
+          <div class="export-card-file" id="exp-pending-file">AS_2026-27_0381_PENDING.pdf</div>
+          <div style="font-size:11.5px;color:var(--slate-600);" id="exp-pending-meta">1 Page • A4 • Paytm QR Placeholder</div>
+          <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-pdf-pending" id="btn-exp-dl-pending">
+              <svg class="btn-ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M3 13h10"/>
+              </svg>
+              <span>Download Pending PDF</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="btn-exp-vec-pending">Vector Print</button>
+          </div>
+        </div>
+        <div class="export-card paid">
+          <div class="export-card-title" style="color:#065f46;">2. Paid Receipt (Ready)</div>
+          <div class="export-card-file" id="exp-paid-file">AS_2026-27_0381_PAID.pdf</div>
+          <div style="font-size:11.5px;color:var(--slate-600);" id="exp-paid-meta">1 Page • A4 • PAID Stamp + Success</div>
+          <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-pdf-paid" id="btn-exp-dl-paid">
+              <svg class="btn-ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M3 13h10"/>
+              </svg>
+              <span>Download Paid PDF</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="btn-exp-vec-paid">Vector Print</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-sm" id="btn-exp-mark-paid">Mark This Bill as Paid</button>
+      <button type="button" class="btn btn-sm btn-primary" command="close" commandfor="dialog-export">Done</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog 2: Product Catalog Manager -->
+  <dialog id="dialog-catalog" closedby="any" aria-labelledby="catalog-title">
+    <div class="dialog-header">
+      <h1 id="catalog-title">Product &amp; Service Catalog Manager</h1>
+      <button type="button" class="btn btn-sm" command="close" commandfor="dialog-catalog" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p style="margin:0 0 10px;font-size:12.5px;color:var(--slate-600);">
+        Add, edit, export, or import filter models, spares, and service charges. Changes update every invoice row dropdown immediately without editing code.
+      </p>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-primary" id="btn-cat-add">+ Add Product / Service</button>
+        <button type="button" class="btn btn-sm" id="btn-cat-export">Export Catalog JSON</button>
+        <label class="btn btn-sm" style="cursor:pointer;">
+          Import Catalog JSON
+          <input type="file" id="input-cat-import" accept=".json,application/json" hidden />
+        </label>
+        <button type="button" class="btn btn-sm" id="btn-cat-reset" style="margin-inline-start:auto;">Reset Defaults</button>
+      </div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-label="Editable product catalog">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="min-width:210px;">Item Name</th>
+              <th style="width:95px;">HSN / SAC</th>
+              <th style="width:105px;">Default Price (₹)</th>
+              <th style="width:72px;">Unit</th>
+              <th style="width:68px;">GST %</th>
+              <th style="min-width:140px;">Default Warranty</th>
+              <th style="width:52px;">Del</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <span class="field-hint">Stored locally in your browser. Export JSON to back up or share across devices.</span>
+      <button type="button" class="btn btn-primary" id="btn-cat-save">Save Catalog</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog 3: Saved Invoices History -->
+  <dialog id="dialog-history" closedby="any" aria-labelledby="history-title">
+    <div class="dialog-header">
+      <h1 id="history-title">Saved Invoices &amp; Local History</h1>
+      <button type="button" class="btn btn-sm" command="close" commandfor="dialog-history" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap;">
+        <search style="flex:1;min-width:200px;">
+          <input id="history-search" type="search" placeholder="Search by Invoice No., customer, mobile…" style="width:100%;border:1px solid var(--slate-300);border-radius:6px;padding:6px 10px;min-height:34px;" aria-label="Search saved invoices" />
+        </search>
+        <button type="button" class="btn btn-sm" id="btn-hist-export-all">Export All JSON</button>
+        <label class="btn btn-sm" style="cursor:pointer;">
+          Import JSON
+          <input type="file" id="input-hist-import" accept=".json,application/json" hidden />
+        </label>
+      </div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-label="Saved invoices list">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Invoice No.</th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Grand Total</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <span class="field-hint">Reopen any saved bill to re-export either the Pending Invoice or Paid Receipt PDF.</span>
+      <button type="button" class="btn" command="close" commandfor="dialog-history">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog 4: Business Settings, Logo & Paytm QR -->
+  <dialog id="dialog-settings" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-header">
+      <h1 id="settings-title">Business Details, Logo &amp; Paytm QR Settings</h1>
+      <button type="button" class="btn btn-sm" command="close" commandfor="dialog-settings" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <section class="settings-section">
+        <div class="settings-section-head">
+          <h2 class="settings-section-title">Business Identity</h2>
+          <p class="settings-section-desc">Displayed in the header of every generated A4 invoice and receipt.</p>
+        </div>
+        <div class="form-grid">
+          <div class="field col-6">
+            <label for="s-biz-name">Business Name</label>
+            <input id="s-biz-name" type="text" />
+          </div>
+          <div class="field col-6">
+            <label for="s-gstin">Seller GSTIN (Optional)</label>
+            <input id="s-gstin" type="text" placeholder="32XXXXXXXXXX1Z5" autocorrect="off" autocapitalize="characters" spellcheck="false" />
+          </div>
+          <div class="field col-12">
+            <label for="s-address">Business Address</label>
+            <input id="s-address" type="text" />
+          </div>
+          <div class="field col-4">
+            <label for="s-phone">Phone</label>
+            <input id="s-phone" type="tel" />
+          </div>
+          <div class="field col-4">
+            <label for="s-email">Email</label>
+            <input id="s-email" type="email" />
+          </div>
+          <div class="field col-4">
+            <label for="s-website">Website</label>
+            <input id="s-website" type="text" />
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <div class="settings-section-head">
+          <h2 class="settings-section-title">Invoice Numbering</h2>
+          <p class="settings-section-desc">Controls the auto-incrementing format (e.g., AS/2026-27/0381).</p>
+        </div>
+        <div class="form-grid">
+          <div class="field col-4">
+            <label for="s-prefix">Invoice Prefix</label>
+            <input id="s-prefix" type="text" />
+          </div>
+          <div class="field col-4">
+            <label for="s-fy">Financial Year</label>
+            <input id="s-fy" type="text" placeholder="2026-27" />
+          </div>
+          <div class="field col-4">
+            <label for="s-next-seq">Next Invoice Seq. #</label>
+            <input id="s-next-seq" type="number" min="1" step="1" />
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <div class="settings-section-head">
+          <h2 class="settings-section-title">Bank &amp; UPI Details</h2>
+          <p class="settings-section-desc">Printed next to the Paytm / UPI QR scanner on Pending invoices.</p>
+        </div>
+        <div class="form-grid">
+          <div class="field col-6">
+            <label for="s-bank-name">Bank Name</label>
+            <input id="s-bank-name" type="text" />
+          </div>
+          <div class="field col-6">
+            <label for="s-bank-accname">Account Holder Name</label>
+            <input id="s-bank-accname" type="text" />
+          </div>
+          <div class="field col-4">
+            <label for="s-bank-accno">Account Number</label>
+            <input id="s-bank-accno" type="text" inputmode="numeric" />
+          </div>
+          <div class="field col-4">
+            <label for="s-bank-ifsc">IFSC Code</label>
+            <input id="s-bank-ifsc" type="text" autocapitalize="characters" />
+          </div>
+          <div class="field col-4">
+            <label for="s-upi">UPI ID (Paytm / GPay)</label>
+            <input id="s-upi" type="text" />
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <div class="settings-section-head">
+          <h2 class="settings-section-title">Brand &amp; Payment Assets</h2>
+          <p class="settings-section-desc">Replace the default logo, drop in your real Paytm QR image, or add an authorized signature PNG.</p>
+        </div>
+        <div class="asset-cards-grid">
+          <div class="asset-card">
+            <div class="asset-card-head">
+              <span class="asset-card-title">Brand Logo</span>
+              <span class="asset-card-hint">Horizontal PNG/SVG</span>
+            </div>
+            <div class="asset-thumb"><img id="thumb-logo" alt="Logo preview" /></div>
+            <div class="asset-card-actions">
+              <label class="btn btn-sm" style="cursor:pointer;flex:1;">
+                Upload
+                <input type="file" id="input-logo-upload" accept="image/*" hidden />
+              </label>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-logo-reset">Default</button>
+            </div>
+          </div>
+          <div class="asset-card">
+            <div class="asset-card-head">
+              <span class="asset-card-title">Paytm / UPI QR</span>
+              <span class="asset-card-hint">Shown on Pending PDF</span>
+            </div>
+            <div class="asset-thumb" id="thumb-qr-wrap"><span>Placeholder</span></div>
+            <div class="asset-card-actions">
+              <label class="btn btn-sm btn-primary" style="cursor:pointer;flex:1;">
+                Upload QR
+                <input type="file" id="input-qr-upload" accept="image/*" hidden />
+              </label>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-qr-clear">Clear</button>
+            </div>
+          </div>
+          <div class="asset-card">
+            <div class="asset-card-head">
+              <span class="asset-card-title">Signature Image</span>
+              <span class="asset-card-hint">Optional transparent PNG</span>
+            </div>
+            <div class="asset-thumb" id="thumb-sig-wrap"><span>Seal Only</span></div>
+            <div class="asset-card-actions">
+              <label class="btn btn-sm" style="cursor:pointer;flex:1;">
+                Upload
+                <input type="file" id="input-sig-upload" accept="image/*" hidden />
+              </label>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-sig-clear">Clear</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="dialog-footer">
+      <span class="field-hint">Upload your real Paytm QR screenshot anytime to replace the placeholder on all Pending PDFs.</span>
+      <button type="button" class="btn btn-primary" id="btn-save-settings">Save Settings</button>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <!-- Local offline-ready PDF libraries + embedded default logo -->
+  <script src="vendor/html2canvas.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="js/logo-data.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
